@@ -53,6 +53,9 @@
               "convergence": "legacy", "log_every": 10, "n_init": 1,
               "seed": 0, "split_half": false},
 
+  "_fdt_metrics": "FDT measures of the downstream step and Study 3: 'integral' (fdt_eeg's analytic integral violation, key fdt) and / or 'onsager' (Deco's Onsager formalism, key fdt_onsager) and / or 'ivfdt' (the lab's updated HCP pipeline: stationary variance-normalised I_tot, key fdt_ivfdt, and rho_brk). A measure added later is computed into the existing downstream files, the others are kept.",
+  "fdt_metrics": ["integral", "onsager", "ivfdt"],
+
   "_study3": "lab_default: the lab's default learning rates per model, outlined in the Study 3 figures (must be a cell of the eps_fc x eps_fs grid; null: not shown).",
   "study3": {"lab_default": {"legacy": {"eps_fc": null, "eps_fs": null},
                              "network": {"eps_fc": null, "eps_fs": null}}},
@@ -63,8 +66,8 @@
       "datasets": ["UCM_AAL", "UniRoma"],
       "models": ["legacy", "network"],
       "grid": {
-        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5],
-        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5]
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01]
       }
     },
     {
@@ -73,8 +76,8 @@
       "models": ["legacy", "network"],
       "grid": {
         "envelope": [true], "orthogonalize": [true],
-        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5],
-        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5]
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01]
       }
     },
 
@@ -91,8 +94,8 @@
       "datasets": ["UCM_AAL", "UniRoma"],
       "models": ["legacy", "network"],
       "grid": {
-        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5],
-        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5],
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01],
         "step_norm": ["rms"], "convergence": ["fc_fs_a"]
       }
     },
@@ -102,8 +105,8 @@
       "models": ["legacy", "network"],
       "grid": {
         "envelope": [true], "orthogonalize": [true],
-        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5],
-        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01, 0.05, 0.1, 0.5],
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01],
         "step_norm": ["rms"], "convergence": ["fc_fs_a"]
       }
     }
