@@ -1,5 +1,5 @@
 {
-  "_comment": "fMRI datasets: ADNI (Schaefer400 CN Ab-, ADNI3 Schaefer100 baseline), HCP rest and working memory, sleep wake and N3; linear_hopf model only. Paths accept $ENV_VARS; $DATA_DIR is set in .env.",
+  "_comment": "fMRI datasets: ADNI, HCP rest and working memory, sleep wake and N3; linear_hopf model only. Paths accept $ENV_VARS; $DATA_DIR is set in .env.",
   "results_root": "$DATA_DIR/gec_targets_results/fmri",
   "n_jobs": 8,
 
@@ -58,6 +58,21 @@
       "atlas": "schaefer116-reshapedTo100",
       "sc_path": "$DATA_DIR/HCP/BIDS/derivatives/connectomes/SC_schaefer100_17Networks_32fold_groupconnectome_2mm_symm.csv",
       "_freqs_path": "Shares the rest frequencies of HCP_RESTLR",
+      "freqs_path": "$DATA_DIR/gec_targets_results/fmri/HCP_RESTLR/bold/targets/node_freqs.csv"
+    },
+    "HCP_RESTLR_405": {
+      "_comment": "HCP rest cut to the length of the working-memory run (first 405 of 1200 TRs, before filtering), at the working-memory lag, for the length-matched contrast with HCP_WMLR: the FS_A of a 405-TR run is about twice as noisy as that of the full run. tau 9: the lag fitted on HCP_WMLR (bold); change both together.",
+      "loader": "bids_epochs",
+      "root": "$DATA_DIR/HCP/BIDS",
+      "epochs_dir": "epochs_schaefer116-reshapedTo100",
+      "modality": "bold",
+      "session": "RESTLR",
+      "max_times": 405,
+      "tau": 9,
+      "band": "bold",
+      "atlas": "schaefer116-reshapedTo100",
+      "sc_path": "$DATA_DIR/HCP/BIDS/derivatives/connectomes/SC_schaefer100_17Networks_32fold_groupconnectome_2mm_symm.csv",
+      "_freqs_path": "The rest frequencies of HCP_RESTLR (full run), as HCP_WMLR",
       "freqs_path": "$DATA_DIR/gec_targets_results/fmri/HCP_RESTLR/bold/targets/node_freqs.csv"
     },
     "Sleep_W": {
@@ -151,6 +166,25 @@
     {"datasets": ["ADNI_Schaefer100"], "models": ["linear_hopf"]},
     {
       "datasets": ["ADNI_Schaefer100"],
+      "models": ["linear_hopf"],
+      "grid": {
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "step_norm": ["rms"], "convergence": ["fc_fs_a"]
+      }
+    },
+
+    {
+      "_comment": "Length-matched HCP contrast (HCP_WMLR vs HCP_RESTLR_405, Studies 3 and 4): the two eps grids of HCP_WMLR, original and updated fit. Last, so the earlier task ids do not change.",
+      "datasets": ["HCP_RESTLR_405"],
+      "models": ["linear_hopf"],
+      "grid": {
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01]
+      }
+    },
+    {
+      "datasets": ["HCP_RESTLR_405"],
       "models": ["linear_hopf"],
       "grid": {
         "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],

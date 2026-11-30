@@ -58,9 +58,11 @@ from gectargets.results import load_fits, load_targets, save_per_model
 
 CONFIG = sys.argv[1] if len(sys.argv) > 1 else "configs/electrophysiology.json"
 X_PARAM, Y_PARAM = "eps_fs", "eps_fc"     # heatmap columns, rows
-# Section 4: paired contrasts (a, b) between conditions, shown as a - b
-CONTRASTS = [("HCP_WMLR", "HCP_RESTLR"), ("Sleep_N3", "Sleep_W")]
-ALPHA = 0.05                              # section 4: BH level over the cells
+# Section 4: paired contrasts (a, b) between conditions, shown as a - b.
+# HCP_RESTLR_405: rest cut to the length of the working-memory run
+CONTRASTS = [("HCP_WMLR", "HCP_RESTLR"), ("HCP_WMLR", "HCP_RESTLR_405"),
+             ("Sleep_N3", "Sleep_W")]
+ALPHA = 0.05                             # section 4: BH level over the cells
 CELLS = {"lab_default": {"color": "#0b0b0b", "linestyle": "-",
                          "label": "lab default"},
          "best_fs_a": {"color": "#eda100", "linestyle": "--",

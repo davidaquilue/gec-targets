@@ -82,7 +82,13 @@ recording.
   `participant_id` is `<id>`), `group_column`, `participants_filter`
   (e.g. `{"classification": ["HC", "AD"]}`), `sfreq` (otherwise read from
   `mtgInfo.csv`), `n_epochs` and `epochs_seed` (use the same random N epochs
-  for every subject; subjects with fewer are skipped).
+  for every subject; subjects with fewer are skipped), `max_times` (cut
+  every epoch to its first T samples before filtering, e.g. to match the
+  length of another condition; shorter subjects are skipped) and `tau`
+  (this dataset's lag in samples, instead of `preprocessing.tau`, e.g. the
+  lag of the condition it is compared with). Any of these (and the band)
+  changes the targets: give the dataset its own name so they get their own
+  folder.
 
 ### Step 3: add it to the sweep and run
 

@@ -20,6 +20,7 @@ DATASET_LABELS = {"UCM_AAL": "UCM MEG (AAL)", "UniRoma": "UniRoma EEG",
                   "ADNI_Schaefer400": "ADNI fMRI (Schaefer 400)",
                   "ADNI_Schaefer100": "ADNI3 fMRI (Schaefer 100)",
                   "HCP_RESTLR": "HCP rest", "HCP_WMLR": "HCP working memory",
+                  "HCP_RESTLR_405": "HCP rest (405 TRs)",
                   "Sleep_W": "W", "Sleep_N3": "N3"}
 # Fitting procedures (config.PROCEDURES), shown after the model's name
 PROCEDURE_LABELS = {"updated": "updated fit"}

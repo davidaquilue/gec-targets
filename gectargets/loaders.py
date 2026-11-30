@@ -45,6 +45,7 @@ class DatasetLoader:
         self.sfreq = cfg.get("sfreq")
         self.n_epochs = cfg.get("n_epochs")
         self.epochs_seed = cfg.get("epochs_seed", 0)
+        self.max_times = cfg.get("max_times")
 
     def subjects(self):
         """dict {subject_id: group label}."""
@@ -55,7 +56,12 @@ class DatasetLoader:
         raise NotImplementedError
 
     def get_epochs(self, subject):
-        """``load_epochs`` with the optional fixed number of epochs.
+        """``load_epochs`` with the optional length and number of epochs.
+
+        With ``max_times: T`` every epoch is cut to its first T samples
+        (before any filtering), e.g. to compare conditions recorded for
+        different lengths: the noise in FS, and so in its antisymmetric part,
+        grows as the recording gets shorter.
 
         With ``n_epochs: N`` in the dataset config every subject contributes N
         epochs drawn at random (seeded by ``epochs_seed`` and the subject id,
@@ -64,6 +70,12 @@ class DatasetLoader:
         with the number of epochs, so a fixed N keeps subjects comparable.
         """
         epochs = self.load_epochs(subject)
+        if epochs is not None and self.max_times is not None:
+            if epochs.shape[-1] < self.max_times:
+                print(f"{subject}: {epochs.shape[-1]} samples < max_times = "
+                      f"{self.max_times}, skipped")
+                return None
+            epochs = epochs[..., :self.max_times]
         if epochs is None or self.n_epochs is None:
             return epochs
         if len(epochs) < self.n_epochs:

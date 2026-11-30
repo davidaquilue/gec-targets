@@ -58,8 +58,10 @@ from gectargets.results import load_fits, load_targets, save_per_model
 CONFIG = sys.argv[1] if len(sys.argv) > 1 else "configs/electrophysiology.json"
 X_PARAM, Y_PARAM = "eps_fs", "eps_fc"     # the grid the cells are taken from
 UPDATED = "updated"                       # the procedure (config.PROCEDURES)
-# Section 4: paired contrasts (a, b) between conditions, shown as a - b
-CONTRASTS = [("HCP_WMLR", "HCP_RESTLR"), ("Sleep_N3", "Sleep_W")]
+# Section 4: paired contrasts (a, b) between conditions, shown as a - b.
+# HCP_RESTLR_405: rest cut to the length of the working-memory run
+CONTRASTS = [("HCP_WMLR", "HCP_RESTLR"), ("HCP_WMLR", "HCP_RESTLR_405"),
+             ("Sleep_N3", "Sleep_W")]
 # The fits compared, in the order of the figures: one colour and marker each
 FITS = {"lab_default": {"label": "lab default", "color": "#2a78d6",
                         "marker": "o"},

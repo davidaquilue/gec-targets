@@ -27,7 +27,13 @@ data and model share the sign of `FS_A`.
 
 **tau** (`preprocessing.tau: "FIT"`): first lag at which the autocorrelation,
 averaged over subjects, epochs and nodes, falls to 1/e. One value per dataset
-and signal variant.
+and signal variant; `tau` in a dataset block fixes it for that dataset.
+
+**Length** (`max_times` in a dataset block): every epoch is cut to its first
+T samples before preprocessing. The noise in FS_A grows as the recording
+gets shorter (HCP: the split-half noise power of FS_A is 2.2 times larger in
+the 405-TR working-memory run than in the 1200-TR rest run), so conditions
+of different lengths are compared at the same length (`HCP_RESTLR_405`).
 
 **Split halves**: the same targets from odd and from even epochs; with a
 single epoch (fMRI), from the first and the second half of the run.

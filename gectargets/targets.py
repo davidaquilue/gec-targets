@@ -184,7 +184,9 @@ def compute_targets(cfg, dataset, prep, n_jobs=1):
     sfreq = loader.sfreq
     parallel = Parallel(n_jobs=n_jobs)
 
-    tau = cfg["preprocessing"].get("tau", "FIT")
+    # A dataset's own tau (e.g. the lag of the condition it is compared with)
+    # overrides the preprocessing one
+    tau = ds_cfg.get("tau", cfg["preprocessing"].get("tau", "FIT"))
     acf = None
     if tau == "FIT":
         acfs = parallel(delayed(_subject_acf)(loader, s, band, prep)
