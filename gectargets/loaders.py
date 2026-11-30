@@ -10,6 +10,7 @@ To add your own data either
   * subclass ``DatasetLoader`` and register it with ``@register("name")``.
 See docs/adding_your_data.md.
 """
+import re
 import zlib
 from pathlib import Path
 
@@ -75,6 +76,22 @@ class DatasetLoader:
         return epochs[idx]
 
 
+def read_participants(root, cfg):
+    """<root>/participants.tsv with ``participants_filter`` ({column: [allowed
+    values]}) applied."""
+    df = pd.read_csv(Path(root) / "participants.tsv", sep="\t")
+    for column, allowed in cfg.get("participants_filter", {}).items():
+        df = df[df[column].isin(allowed)]
+    return df
+
+
+def participant_groups(df, cfg):
+    """{participant_id: group}, the group from ``group_column`` (default
+    "classification")."""
+    col = cfg.get("group_column", "classification")
+    return dict(zip(df["participant_id"].astype(str), df[col].astype(str)))
+
+
 @register("bids_epochs")
 class BidsEpochsLoader(DatasetLoader):
     """Epoched data in the fdt_eeg layout (UCM MEG, UniRoma EEG, ADNI fMRI)::
@@ -95,17 +112,12 @@ class BidsEpochsLoader(DatasetLoader):
         self.root = Path(cfg["root"])
         self.epochs_path = self.root / "derivatives" / cfg["epochs_dir"]
         self.prefix = cfg.get("subject_prefix", "")
-        df = pd.read_csv(self.root / "participants.tsv", sep="\t")
-        for column, allowed in cfg.get("participants_filter", {}).items():
-            df = df[df[column].isin(allowed)]
-        self.participants = df
+        self.participants = read_participants(self.root, cfg)
         if self.sfreq is None:
             self.sfreq = self._read_sfreq()
 
     def subjects(self):
-        col = self.cfg.get("group_column", "classification")
-        return dict(zip(self.participants["participant_id"].astype(str),
-                        self.participants[col].astype(str)))
+        return participant_groups(self.participants, self.cfg)
 
     def _file(self, subject, suffix):
         sub = f"{self.prefix}{subject}"
@@ -129,3 +141,55 @@ class BidsEpochsLoader(DatasetLoader):
             return None
         with h5py.File(path, "r") as f:
             return np.asarray(f["eegData"], dtype=float)
+
+
+@register("bids_func_npy")
+class BidsFuncNpyLoader(DatasetLoader):
+    """One parcellated run per subject and session in a BIDS tree (e.g. the
+    ADNI parcellated datasets)::
+
+        <root>/participants.tsv          participant_id (sub-...), <group_column>
+        <root>/<participant_id>/ses-<label>/func/
+            <participant_id>_ses-<label>_<func_suffix>   .npy, (n_times, n_nodes)
+
+    The run is one epoch, (1, n_nodes, n_times).
+
+    Config keys: root, func_suffix (e.g. "task-rest_bold_Schaefer100_fmri_
+    prepro_denoised_bp_008_08.npy"), session (a label, e.g. "M000", or
+    "baseline": per subject the earliest ses-M<months> that has the file),
+    sfreq (required: 1 / TR, there is no sidecar), group_column,
+    participants_filter.
+    """
+
+    def __init__(self, cfg):
+        super().__init__(cfg)
+        if self.sfreq is None:
+            raise ValueError("bids_func_npy needs 'sfreq' (1 / TR) in the "
+                             "dataset config")
+        self.root = Path(cfg["root"])
+        self.participants = read_participants(self.root, cfg)
+
+    def subjects(self):
+        return participant_groups(self.participants, self.cfg)
+
+    def run_file(self, subject):
+        """The run of the configured session, or None."""
+        suffix, session = self.cfg["func_suffix"], self.cfg["session"]
+        if session != "baseline":
+            path = (self.root / subject / f"ses-{session}" / "func"
+                    / f"{subject}_ses-{session}_{suffix}")
+            return path if path.exists() else None
+        months = {}
+        for path in self.root.glob(f"{subject}/ses-M*/func/*_{suffix}"):
+            match = re.fullmatch(r"ses-M(\d+)", path.parents[1].name)
+            if match:
+                months[int(match.group(1))] = path
+        return months[min(months)] if months else None
+
+    def load_epochs(self, subject):
+        path = self.run_file(subject)
+        if path is None:
+            print(f"{subject}: no {self.cfg['session']} run with "
+                  f"{self.cfg['func_suffix']}, skipped")
+            return None
+        return np.load(path).astype(float).T[None]

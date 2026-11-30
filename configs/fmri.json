@@ -1,5 +1,5 @@
 {
-  "_comment": "fMRI datasets: ADNI, HCP rest and working memory, sleep wake and N3; linear_hopf model only. Paths accept $ENV_VARS; $DATA_DIR is set in .env.",
+  "_comment": "fMRI datasets: ADNI (Schaefer400 CN Ab-, ADNI3 Schaefer100 baseline), HCP rest and working memory, sleep wake and N3; linear_hopf model only. Paths accept $ENV_VARS; $DATA_DIR is set in .env.",
   "results_root": "$DATA_DIR/gec_targets_results/fmri",
   "n_jobs": 8,
 
@@ -17,6 +17,22 @@
       "sc_path": "$DATA_DIR/ADNI_parcellated_data/connectomes/HCP/SC_schaefer400_tian_S3_7Networks_32fold_groupconnectome_3T_MNI152NLin2009cAsym_2mm.csv",
       "_freqs_path": "Hopf node frequencies: python scripts/compute_node_freqs.py configs/fmri.json ADNI_Schaefer400",
       "freqs_path": "$DATA_DIR/gec_targets_results/fmri/ADNI_Schaefer400/nofilter/targets/node_freqs.csv"
+    },
+    "ADNI_Schaefer100": {
+      "_comment": "ADNI3 longitudinal (2 visits), baseline run of every subject (the earliest ses-M<months> with the file: ses0 of participants.tsv), cognitively normal at baseline only (93 of 141; drop participants_filter for MCI and AD too); group = baseline diagnosis. 197-200 TRs, TR 3 s, already band-passed 0.008-0.08 Hz: band null. SC: HCP Schaefer100 7Networks (cortex only, 100 x 100): SC-FC correlation 0.46 with this data, 0.16 with the 17Networks SC of HCP_RESTLR.",
+      "loader": "bids_func_npy",
+      "root": "$DATA_DIR/ADNI_parcellated_data/ADNI3_LONG_2VISITS_ALLIMGS",
+      "func_suffix": "task-rest_bold_Schaefer100_fmri_prepro_denoised_bp_008_08.npy",
+      "session": "baseline",
+      "sfreq": 0.3333333333333333,
+      "group_column": "diagnosis_ses0",
+      "participants_filter": {"diagnosis_ses0": ["CN"]},
+      "modality": "bold",
+      "band": null,
+      "atlas": "Schaefer100",
+      "sc_path": "$DATA_DIR/ADNI_parcellated_data/connectomes/HCP/SC_schaefer100_tian_S1_7Networks_32fold_groupconnectome_3T_MNI152NLin2009cAsym_2mm.csv",
+      "_freqs_path": "Hopf node frequencies: python scripts/compute_node_freqs.py configs/fmri.json ADNI_Schaefer100",
+      "freqs_path": "$DATA_DIR/gec_targets_results/fmri/ADNI_Schaefer100/nofilter/targets/node_freqs.csv"
     },
     "HCP_RESTLR": {
       "_comment": "HCP fMRI, one run per subject. Not band-passed when stored: band bold (0.008-0.08 Hz, as the lab's HCP pipeline). sc_path: check that the SC has the same node order as the time series.",
@@ -115,6 +131,26 @@
     {
       "_comment": "Updated fit (config.PROCEDURES 'updated': weighted step, FC + FS_A stopping rule): the Study 2 grid. Studies 2 and 3 show it as a model of its own (linear_hopf_updated); Study 4 compares it with the original fit.",
       "datasets": ["ADNI_Schaefer400", "HCP_RESTLR", "HCP_WMLR", "Sleep_W", "Sleep_N3"],
+      "models": ["linear_hopf"],
+      "grid": {
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "step_norm": ["rms"], "convergence": ["fc_fs_a"]
+      }
+    },
+
+    {
+      "_comment": "ADNI_Schaefer100, added after the others so their task ids do not change: the Study 2 grid, the default settings and the updated fit, as above.",
+      "datasets": ["ADNI_Schaefer100"],
+      "models": ["linear_hopf"],
+      "grid": {
+        "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],
+        "eps_fs": [1e-4, 5e-4, 0.001, 0.005, 0.01]
+      }
+    },
+    {"datasets": ["ADNI_Schaefer100"], "models": ["linear_hopf"]},
+    {
+      "datasets": ["ADNI_Schaefer100"],
       "models": ["linear_hopf"],
       "grid": {
         "eps_fc": [1e-4, 5e-4, 0.001, 0.005, 0.01],

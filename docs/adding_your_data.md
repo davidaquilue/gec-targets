@@ -96,6 +96,33 @@ python -m gectargets targets my_config.json
 python -m gectargets fit     my_config.json --all
 ```
 
+### Parcellated runs in a BIDS tree (`bids_func_npy`)
+
+For one `.npy` run `(n_times, n_nodes)` per subject and session, as in the
+ADNI parcellated datasets:
+
+```
+my_dataset/
+├── participants.tsv                      # participant_id = sub-...
+└── <participant_id>/ses-<label>/func/<participant_id>_ses-<label>_<func_suffix>
+```
+
+```json
+"ADNI_Schaefer100": {
+  "loader": "bids_func_npy",
+  "root": "/path/to/ADNI3_LONG_2VISITS_ALLIMGS",
+  "func_suffix": "task-rest_bold_Schaefer100_fmri_prepro_denoised_bp_008_08.npy",
+  "session": "baseline",
+  "sfreq": 0.3333333333333333,
+  "group_column": "diagnosis_ses0",
+  "band": null
+}
+```
+
+`session` is a label (`"M000"`) or `"baseline"`: per subject, the earliest
+`ses-M<months>` that has the file. `sfreq` (1 / TR) is required, as there
+is no sidecar to read it from.
+
 ## Option B: write a loader
 
 If your data live in another format, subclass `DatasetLoader` and register
